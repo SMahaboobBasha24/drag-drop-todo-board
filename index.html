@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Drag & Drop Todo</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+padding:20px;
+}
+
+h2{
+text-align:center;
+}
+
+.board{
+display:flex;
+gap:20px;
+justify-content:center;
+margin-top:20px;
+}
+
+.column{
+background:#1e293b;
+padding:15px;
+border-radius:10px;
+width:200px;
+min-height:300px;
+}
+
+.column h3{
+text-align:center;
+}
+
+.task{
+background:#334155;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+cursor:grab;
+}
+
+input{
+padding:10px;
+width:200px;
+border:none;
+border-radius:6px;
+}
+
+button{
+padding:10px;
+border:none;
+background:#22c55e;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.top{
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>📋 Drag & Drop Todo Board</h2>
+
+<div class="top">
+<input id="taskInput" placeholder="New task">
+<button onclick="addTask()">Add</button>
+</div>
+
+<div class="board">
+
+<div class="column" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>To Do</h3>
+</div>
+
+<div class="column" id="progress" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>In Progress</h3>
+</div>
+
+<div class="column" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>Done</h3>
+</div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || []
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks))
+}
+
+function addTask(){
+
+let text = document.getElementById("taskInput").value
+if(text==="") return
+
+tasks.push({id:Date.now(),text,stage:"todo"})
+document.getElementById("taskInput").value=""
+
+render()
+save()
+
+}
+
+function render(){
+
+document.getElementById("todo").innerHTML="<h3>To Do</h3>"
+document.getElementById("progress").innerHTML="<h3>In Progress</h3>"
+document.getElementById("done").innerHTML="<h3>Done</h3>"
+
+tasks.forEach(t=>{
+
+let div=document.createElement("div")
+div.className="task"
+div.innerText=t.text
+div.draggable=true
+div.id=t.id
+
+div.ondragstart=(e)=>e.dataTransfer.setData("id",t.id)
+
+document.getElementById(t.stage).appendChild(div)
+
+})
+
+}
+
+function allowDrop(e){
+e.preventDefault()
+}
+
+function drop(e){
+
+e.preventDefault()
+let id=e.dataTransfer.getData("id")
+
+tasks = tasks.map(t=>{
+if(t.id==id){
+t.stage = e.currentTarget.id
+}
+return t
+})
+
+render()
+save()
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
